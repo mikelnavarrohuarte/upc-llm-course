@@ -10,6 +10,27 @@
 - **Markdown rendering:** replies are rendered with `marked` + `DOMPurify`.
 - **Context view:** shows the exact JSON body sent to the model, a usage table per call, and a bar chart of `prompt_tokens`, which climbs every turn because the browser re-sends the whole history.
 
+## Running it with Docker
+
+```bash
+git clone https://github.com/mikelnavarrohuarte/upc-llm-course.git
+cd upc-llm-course/week1/exercise5
+cp .env.example .env        # set OPENAI_ENDPOINT, OPENAI_API_KEY, MODEL
+docker compose up --build   # -> http://localhost:6661
+```
+
+**Tested on my laptop** (WSL2 Ubuntu 24.04, Docker 29.1.3, Docker Compose 2.40.3), with `.env` pointing at OpenRouter (`openai/gpt-4.1-mini`):
+
+| Test | Result |
+|---|---|
+| `docker compose up --build` | Image builds (`python:3.12-slim` + FastAPI/uvicorn, 257 MB). The container serves on `0.0.0.0:6661 -> 6661`. |
+| **Baseline** `POST /api/chat` | Python one-liner returned as a Markdown code block. Usage 40 in / 14 out, `finish_reason: stop`. |
+| **Streaming** `POST /api/chat/stream` | Three-message history re-sent; the answer arrived as SSE `delta` events (`"M"`, `"ikel"`), then `usage` (56 in / 3 out) and `done`. |
+| **Vision** | Sent the screenshot below as a base64 `data:` URI. The model identified "EASY-CHATGPT" and described the chat panel and the context view correctly. The image alone cost **2,494 prompt tokens**. With a tiny 64×64 red/blue test image it said "pink and purple… blue and teal gradient", which is wrong. A low-resolution image gives the model too little to see, and it still answers confidently. |
+| **"Runs on someone else's machine"** | Fresh `git clone` from GitHub into an empty folder, plus only a `.env`, then `docker compose up --build`. It answered on the first try. `.env` is gitignored and `.dockerignore`d, so the key is neither in the repo nor baked into the image. |
+
+**Using a local Ollama model instead:** set `OPENAI_ENDPOINT=http://host.docker.internal:11434/v1` and `MODEL=qwen3:1.7b`. The compose file maps `host.docker.internal` to the host, but on Linux Ollama must also listen on all interfaces (`OLLAMA_HOST=0.0.0.0`), as explained in the README. Without Docker, the same app ran against my local `qwen3:1.7b` during development (baseline, streaming and the thinking trace all worked). Switching between local and cloud is done only in `.env`.
+
 ## Screenshot
 
 ![EASY-CHATGPT running — chat and context view](screenshot.png)
