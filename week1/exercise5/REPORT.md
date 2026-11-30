@@ -3,6 +3,7 @@
 **Code:** `week1/exercise5/` — FastAPI proxy (`app/main.py`), vanilla JS/HTML/CSS client (`app/static/`), `Dockerfile`, `docker-compose.yml` (port **6661**), `.env.example`, and a `README.md` with run instructions. `.env` is gitignored.
 
 **What it does:**
+
 - **Baseline:** `POST /api/chat`. FastAPI calls the LLM, waits for the whole answer and returns it.
 - **Advanced:** `POST /api/chat/stream`. FastAPI opens a streamed call (`stream=True`, `stream_options.include_usage`) and relays each token to the browser as server-sent events.
 - **Best (vision):** attach an image and it is sent as a base64 `data:` URI in an `image_url` content part.
