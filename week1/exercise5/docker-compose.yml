@@ -1,0 +1,9 @@
+services:
+  easy-chatgpt:
+    build: .
+    env_file: .env            # OPENAI_ENDPOINT, OPENAI_API_KEY, MODEL — never committed
+    ports:
+      - "6661:6661"           # host:container — open http://localhost:6661
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the container reach Ollama on the host (Linux too)
+    restart: unless-stopped
