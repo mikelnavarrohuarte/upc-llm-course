@@ -1,0 +1,15 @@
+model: qwen3:1.7b
+
+=== temperature=0.0 ===
+  run 1: 'Hello, how can I assist you today?'  (completion_tokens=141)
+  run 2: 'Hello, how can I assist you today?'  (completion_tokens=141)
+  run 3: 'Hello, how can I assist you today?'  (completion_tokens=141)
+  run 4: 'Hello, how can I assist you today?'  (completion_tokens=141)
+  run 5: 'Hello, how can I assist you today?'  (completion_tokens=141)
+
+=== temperature=1.5 ===
+  run 1: 'Hello, how can I assist you today?'  (completion_tokens=114)
+  run 2: 'Hello, how can I help you today?'  (completion_tokens=134)
+  run 3: 'Hello, how can I assist you today?'  (completion_tokens=139)
+  run 4: 'Hello, how can I assist you today?'  (completion_tokens=154)
+  run 5: 'Hello, how can I assist you today?'  (completion_tokens=101)
