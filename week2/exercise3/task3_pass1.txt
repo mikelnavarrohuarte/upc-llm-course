@@ -1,0 +1,144 @@
+╭─────────────────────────────────────── 📚 Embeddings-RAG Explorer — simple dynamic RAG ────────────────────────────────────────╮
+│                                                                                                                                │
+│  Ingested 15 chunks from knowledge.txt (size=320, overlap=40) into the collection (67 total, persisted).                       │
+│  Ask something; watch which chunks get chosen — and which get dropped. Some questions to aim with:                             │
+│                                                                                                                                │
+│    1. how quick is the delivery robot?                                                                                         │
+│    2. what does the night drone do?                                                                                            │
+│    3. how long does an installation take?                                                                                      │
+│    4. what does a Pallet Pup cost, with the dock?                                                                              │
+│    5. can it work inside a freezer?                                                                                            │
+│    6. give me a noodle recipe                                                                                                  │
+│                                                                                                                                │
+│  /topk N   /threshold X   (empty line = quit)                                                                                  │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What is the difference between supervised fine-tuning and RLHF?                                                    │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                            query = the user message · top-4 · threshold 0.4                                                    │
+│                                                                                                                                │
+│   similarity   source       #   chunk                                                                                          │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                         │
+│        0.794   lecture-2   18   — the model learns that certain continuations are rated…   → injected                          │
+│        0.655   lecture-2   17   4.0: reuse must credit the author, no commercial use, d…   → injected                          │
+│        0.623   lecture-2   20   k, because they all affect the way you build with these…   → injected                          │
+│        0.567   lecture-2   19   stages: pretraining (predict the next token on a huge c…   → injected                          │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[lecture-2 · chunk 18 · similarity 0.794]\n— the model learns that certain continuations are │
+│ rated poorly and avoids them.\n\nA clarification that trips people up: fine-tuning and RLHF are both further training of       │
+│ the\nsame network — the difference is the data they learn from. Fine-tuning (often called su-\npervised fine-tuning, SFT)      │
+│ learns from example answers and imitates them: a small dataset\nof question → ideal answer pairs, like \"Capital of France?\"  │
+│ → \"Paris\". RLHF learns from\npreferences: the same prompt is shown with two candidate answers and a human marks\nwhich one   │
+│ is better, and the model is trained toward the preferred kind. Imitation versus\npreference — that is the distinction to       │
+│ hold.\n\nFigure 4:  The alignment stack in three stages: pretraining (predict the next token on a huge corpus),\nsupervised    │
+│ fine-tuning (imitate examp\n\n[lecture-2 · chunk 17 · similarity 0.655]\n4.0:\nreuse must credit the author, no commercial     │
+│ use, derivatives under the same license.\n\n5 / 16\n\n\fFine-tuning. The base model is further trained on curated examples —   │
+│ instruction-follow-\ning pairs, question-answer pairs, dialogues. This teaches it the format of a conversation.\nAfter         │
+│ fine-tuning, when a human asks a question, the expected continuation is an answer\nrather than more questions. The skill is    │
+│ shaped, not the knowledge.\n\nRLHF — Reinforcement Learning from Human Feedback. Human evaluators rate model\noutputs. The     │
+│ model is then trained to prefer outputs that humans rate highly. This is where\n“helpful, harmless, and honest” gets baked in. │
+│ It is also where safety boundaries come from\n— the model learns that certain continuations are rated poorly and avoids        │
+│ them.\n\nA clarification tha\n\n[lecture-2 · chunk 20 · similarity 0.623]\nk, because they all affect the way you\nbuild with  │
+│ these models:\n\n• Alignment makes the model cooperative, not correct. An aligned model will try to help\n\nyou. It can still  │
+│ be wrong.\n\n• Alignment  shapes  behaviour,  not  knowledge.  RLHF  teaches  the  model  how  to\nrespond, not what is true.  │
+│ Hallucinations come from pretraining; alignment just makes\nthem sound more authoritative.\n\n• A                              │
+│   ... (truncated for display)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ The difference between supervised fine-tuning (SFT) and RLHF lies in the data they use and their objectives:                   │
+│ - **Supervised Fine-Tuning (SFT)** learns from a dataset of question→answer pairs, imitating example answers. It focuses on    │
+│ shaping the model's behavior through imitation, not on understanding truth.                                                    │
+│ - **RLHF (Reinforcement Learning from Human Feedback)** learns from human preferences, where models are trained to prefer      │
+│ outputs that humans rate as better. This emphasizes safety and alignment with human values, even if the model's knowledge is   │
+│ flawed.                                                                                                                        │
+│                                                                                                                                │
+│ SFT emphasizes imitation, while RLHF prioritizes human preferences and safety.                                                 │
+│                                                                                                                                │
+│ prompt_tokens=856 · completion_tokens=362 · 4 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: how quick is the delivery robot?
+
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What is the difference between supervised fine-tuning and RLHF?                                                    │
+│   assistant The difference between supervised fine-tuning (SFT) and RLHF lies in …                                             │
+│   user      Give me a recipe for noodles.                                                                                      │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                              query = the user message · top-4 · threshold 0.4                                                  │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     │
+│        0.474   lecture-2       50   building-effective-agents — practical patterns for prod…   → injected                      │
+│        0.456   knowledge.txt    9   oss the fleet, and produces a daily report with pallets…   → injected                      │
+│        0.451   knowledge.txt    0   Acme Robotics is a fictional company founded in 2019 in…   → injected                      │
+│        0.450   lecture-2       24   rith- metic & symbol manip- ulation Format follow- ing …   → injected                      │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "What is the difference between supervised fine-tuning and RLHF?"                                             │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "The difference between supervised fine-tuning (SFT) and RLHF lies in the data they use and their objectives: │
+│ \n- **Supervised Fine-Tuning (SFT)** learns from a dataset of question→answer pairs, imitating example answers. It focuses on  │
+│ shaping the model's behavior through imitation, not on understanding truth.  \n- **RLHF (Reinforcement Learning from Human     │
+│ Feedback)** learns from human preferences, where models are trained to prefer outputs that humans rate as better. This         │
+│ emphasizes safety and alignment with human values, even if the model's knowledge is flawed.  \n\nSFT emphasizes imitation,     │
+│ while RLHF prioritizes human preferences and safety."                                                                          │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[lecture-2 · chunk 50 · similarity 0.474]\nbuilding-effective-agents — practical patterns    │
+│ for production LLM applications.\n\n• OpenAI  Tokenizer  Playground  —  https://platform.openai.com/tokenizer  —  paste\nany   │
+│ text  and  see  exactly  how  it  tokenises;  use  your  own  non-English  text  to  feel  the\nmultilingual penalty.\n\n•     │
+│ OpenAI.  Prompt  engineering  (guide).  https://platform.openai.com/docs/guides/\n\nprompt-engineering — the practices in §6,  │
+│ with more techniques.\n\n©  2026  Marc Alier  i  Forment  (Universitat  Politècnica  de  Catalunya)                            │
+│ https://wasabi.essi.upc.edu/ludo  https://lamb-project.org.\nCourse — “Transformers, LLMs, RAG and Agents: From Theory to      │
+│ Production”. Licensed under Creative Commons BY-NC-SA 4.0:\nreuse must credit the author, no commercial use, derivatives under │
+│ the same license.\n\n16 / 16\n\n[knowledge.txt · chunk 9 · similarity 0.456]\noss the fleet, and produces a\ndaily report with │
+│ pallets moved, kilometres driven, and near-stop events. It runs\non a small server inside the warehouse, and it keeps working  │
+│ if the internet\nconnection goes down.\n\nAcme runs a two-day training course called the Acme Academy for warehouse            │
+│ staff.\nThe first day covers daily\n\n[knowledge.txt · chunk 0 · similarity 0.451]\nAcme Robotics is a fictional company       │
+│ founded in 2019 in Girona, Catal                                                                                               │
+│   ... (truncated for display)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ The provided context does not contain any information about a recipe for noodles. Therefore, I cannot provide the answer based │
+│ on the given context. The context focuses on technical topics such as AI models, robotics, and prompt engineering, rather than │
+│ recipes.                                                                                                                       │
+│                                                                                                                                │
+│ prompt_tokens=891 · completion_tokens=301 · 4 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: what does the night drone do?
+
+📝 you: bye.

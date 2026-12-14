@@ -2,3 +2,5 @@
 __pycache__/
 .env
 *.pyc
+# EASY-ASSISTANT runtime data (assistants + uploaded documents)
+week2/exercise1/data/

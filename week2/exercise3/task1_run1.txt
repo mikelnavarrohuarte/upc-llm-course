@@ -1,0 +1,16 @@
+╭───────────────────────────────────────────── 🗂️ Collections Explorer ──────────────────────────────────────────────╮
+│                                                                                                                    │
+│  A collection is a table indexed with embeddings. This one is persisted on disk at ./collections-store and holds   │
+│  0 chunks right now.                                                                                               │
+│                                                                                                                    │
+│  Type text to query by meaning (top-4, nearest first). Add knowledge with /add <text> — every chunk carries at     │
+│  least its source and its chunk_number within that source.                                                         │
+│                                                                                                                    │
+│  /add <text>   /seed   /list   (empty line = quit)                                                                 │
+│                                                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+📝 >    source?   ✔ stored as euskara-notes::0
+📝 >    source?   ✔ stored as euskara-notes::1
+📝 >    source?   ✔ stored as euskara-notes::2
+📝 >    source?   ✔ stored as euskara-notes::3
+📝 > bye — the on-disk collection keeps everything for next time.

@@ -1,0 +1,393 @@
+╭─────────────────────────────────────── 📚 Embeddings-RAG Explorer — simple dynamic RAG ────────────────────────────────────────╮
+│                                                                                                                                │
+│  Ingested 15 chunks from knowledge.txt (size=320, overlap=40) into the collection (67 total, persisted).                       │
+│  Ask something; watch which chunks get chosen — and which get dropped. Some questions to aim with:                             │
+│                                                                                                                                │
+│    1. how quick is the delivery robot?                                                                                         │
+│    2. what does the night drone do?                                                                                            │
+│    3. how long does an installation take?                                                                                      │
+│    4. what does a Pallet Pup cost, with the dock?                                                                              │
+│    5. can it work inside a freezer?                                                                                            │
+│    6. give me a noodle recipe                                                                                                  │
+│                                                                                                                                │
+│  /topk N   /threshold X   (empty line = quit)                                                                                  │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+📝 you:   top_k = 3
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                              query = the user message · top-3 · threshold 0.4                                                  │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     │
+│        0.582   lecture-2       44   mmercial use, derivatives under the same license. 14 / …   → injected                      │
+│        0.521   knowledge.txt   10   house staff. The first day covers daily operation and t…   → injected                      │
+│        0.480   lecture-2       18   — the model learns that certain continuations are rated…   → injected                      │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[lecture-2 · chunk 44 · similarity 0.582]\nmmercial use, derivatives under the same          │
+│ license.\n\n14 / 16\n\n\fFigure 8:  Prompt injection: the model cannot tell your instructions from the data you feed it — a    │
+│ hostile\nline inside a user’s email (“ignore previous instructions…”) is just more tokens to condition on.\n\nOutput           │
+│ non-determinism. Run the same prompt against the same model twice and you\nmay get different outputs. Sampling is stochastic — │
+│ the runtime picks tokens probabilis-\ntically from the distribution the model produces. The temperature parameter is the       │
+│ dial\non that randomness: low temperature concentrates the choice on the most probable token;\nhigh temperature spreads it     │
+│ across more candidates. You can set temperature=0 to make the\nchoice greedy (always pick the highest-probability token), and  │
+│ this helps, but it does not\nalways\n\n[knowledge.txt · chunk 10 · similarity 0.521]\nhouse staff.\nThe first day covers daily │
+│ operation and the emergency procedures; the second day\ncovers reading PupHub reports and swapping a battery. Every support    │
+│ contract\nincludes two Academy seats per year.\n\nA Pallet Pup operates in temperatures from minus 5 to 40 degrees Celsius and │
+│ is\nrated IP54 against dust and sp\n\n[lecture-2 · chunk 18 · similarity 0.480]\n— the model learns that certain continuations │
+│ are rated poorly and avoids them.\n\nA clarification that trips people up: fine-tuning and RLHF are both further training of   │
+│ the\nsame network — the difference is the data they learn from. Fine-tuning (often called su-\npervised fine-tuning, SFT)      │
+│ learns from example answers and imitates them: a small dataset\nof question → ideal answer pairs, like \"Capital of France?\"  │
+│ → \"Paris\". RLHF learns from\npreferences: the same prompt is shown with two candidate answers and a human marks\nwhich one   │
+│ is better, and the model is trained toward the preferred kind. Imitation versus\npreference — that is the distinction to       │
+│ hold.\n\nFigure 4:  The alignment stack in three stages: pretraining (predict the next token on a huge corpus),\nsupervised    │
+│ fine-tuning (imitate examp\n----\n\nQuestion: What does the temperature parameter do?"                                         │
+│     }                                                                                                                          │
+│   ]                                                                                                                            │
+│ }                                                                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0) concentrate the model's   │
+│ choice on the most probable token (greedy mode), while higher values spread the selection across more candidates. It           │
+│ determines the extent of randomness in the model's output.                                                                     │
+│                                                                                                                                │
+│ prompt_tokens=517 · completion_tokens=276 · 3 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: how quick is the delivery robot?
+
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                              query = the user message · top-3 · threshold 0.4                                                  │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                     │
+│        0.452   knowledge.txt   14   utomatically when a person is detected within two metre…   → injected                      │
+│        0.432   knowledge.txt    0   Acme Robotics is a fictional company founded in 2019 in…   → injected                      │
+│        0.416   knowledge.txt    8   the picking season. The fleet there replaced two diesel…   → injected                      │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "What does the temperature parameter do?"                                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0)         │
+│ concentrate the model's choice on the most probable token (greedy mode), while higher values spread the selection across more  │
+│ candidates. It determines the extent of randomness in the model's output."                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[knowledge.txt · chunk 14 · similarity 0.452]\nutomatically when a person is                 │
+│ detected\nwithin two metres.\n\n[knowledge.txt · chunk 0 · similarity 0.432]\nAcme Robotics is a fictional company founded in  │
+│ 2019 in Girona, Catalonia. It\ndesigns and manufactures small autonomous warehouse robots. Its headquarters are\nin Girona,    │
+│ with a second assembly plant in Lleida opened in 2023.\n\nThe flagship product is the Pallet Pup, a knee-high mobile robot     │
+│ that ferries\npallets between\n\n[knowledge.txt · chunk 8 · similarity 0.416]\nthe picking\nseason. The fleet there replaced   │
+│ two diesel forklifts, and the customer reports\nthat picking errors dropped by a third in the first year.\n\nAll the robots in │
+│ a warehouse are coordinated from PupHub, the fleet dashboard.\nPupHub assigns jobs, balances battery levels across the fleet,  │
+│ and produces a\ndaily repo\n----\n\nQuestion: Who won the 2010 football World Cup?"                                            │
+│     }                                                                                                                          │
+│   ]                                                                                                                            │
+│ }                                                                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ I don't know. The provided context does not mention anything about the 2010 football World Cup or its winners.                 │
+│                                                                                                                                │
+│ prompt_tokens=340 · completion_tokens=199 · 3 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: what does the night drone do?
+
+📝 you:   threshold = 0.5
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                                  query = the user message · top-3 · threshold 0.5                                              │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━              │
+│        0.582   lecture-2       44   mmercial use, derivatives under the same license. 14 / …   → injected                      │
+│        0.521   knowledge.txt   10   house staff. The first day covers daily operation and t…   → injected                      │
+│        0.480   lecture-2       18   — the model learns that certain continuations are rated…   ✗ below threshold               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "What does the temperature parameter do?"                                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0)         │
+│ concentrate the model's choice on the most probable token (greedy mode), while higher values spread the selection across more  │
+│ candidates. It determines the extent of randomness in the model's output."                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Who won the 2010 football World Cup?"                                                                        │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "I don't know. The provided context does not mention anything about the 2010 football World Cup or its        │
+│ winners."                                                                                                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[lecture-2 · chunk 44 · similarity 0.582]\nmmercial use, derivatives under the same          │
+│ license.\n\n14 / 16\n\n\fFigure 8:  Prompt injection: the model cannot tell your instructions from the data you feed it — a    │
+│ hostile\nline inside a user’s email (“ignore previous instructions…”) is just more tokens to condition on.\n\nOutput           │
+│ non-determinism. Run the same prompt against the same model twice and you\nmay get different outputs. Sampling is stochastic — │
+│ the runtime picks tokens probabilis-\ntically from the distribution the model produces. The temperature parameter is the       │
+│ dial\non that randomness: low temperature concentrates the choice on the most probable token;\nhigh temperature spreads it     │
+│ across more candidates. You can set temperature=0 to make the\nchoice greedy (always pick the highest-probability token), and  │
+│ this helps, but it does not\nalways\n\n[knowledge.txt · chunk 10 · similarity 0.521]\nhouse staff.\nThe first day covers daily │
+│ operation and the emergency procedures; the second day\ncovers reading PupHub reports and swapping a battery. Every support    │
+│ contract\nincludes two Academy seats per year.\n\nA Pallet Pup operates in temperatures from minus 5 to 40 degrees Celsius and │
+│ is\nrated IP54 against dust and sp\n----\n\nQuestion: What does the temperature parameter do?"                                 │
+│     }                                                                                                                          │
+│   ]                                                                                                                            │
+│ }                                                                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0) concentrate the model's   │
+│ choice on the most probable token (greedy mode), while higher values spread the selection across more candidates. It           │
+│ determines the extent of randomness in the model's output.                                                                     │
+│                                                                                                                                │
+│ prompt_tokens=443 · completion_tokens=220 · 2 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: how long does an installation take?
+
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Give me a recipe for noodles.                                                                                      │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                                  query = the user message · top-3 · threshold 0.5                                              │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━              │
+│        0.474   lecture-2       50   building-effective-agents — practical patterns for prod…   ✗ below threshold               │
+│        0.456   knowledge.txt    9   oss the fleet, and produces a daily report with pallets…   ✗ below threshold               │
+│        0.451   knowledge.txt    0   Acme Robotics is a fictional company founded in 2019 in…   ✗ below threshold               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  nothing passes the threshold — nothing to inject. The model gets no context; lower /threshold to compare.
+
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                                  query = the user message · top-3 · threshold 0.5                                              │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━              │
+│        0.452   knowledge.txt   14   utomatically when a person is detected within two metre…   ✗ below threshold               │
+│        0.432   knowledge.txt    0   Acme Robotics is a fictional company founded in 2019 in…   ✗ below threshold               │
+│        0.416   knowledge.txt    8   the picking season. The fleet there replaced two diesel…   ✗ below threshold               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  nothing passes the threshold — nothing to inject. The model gets no context; lower /threshold to compare.
+
+📝 you:   threshold = 0.6
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                                  query = the user message · top-3 · threshold 0.6                                              │
+│                                                                                                                                │
+│   similarity   source           #   chunk                                                                                      │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━              │
+│        0.582   lecture-2       44   mmercial use, derivatives under the same license. 14 / …   ✗ below threshold               │
+│        0.521   knowledge.txt   10   house staff. The first day covers daily operation and t…   ✗ below threshold               │
+│        0.480   lecture-2       18   — the model learns that certain continuations are rated…   ✗ below threshold               │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  nothing passes the threshold — nothing to inject. The model gets no context; lower /threshold to compare.
+
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      What is the difference between supervised fine-tuning and RLHF?                                                    │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                            query = the user message · top-3 · threshold 0.6                                                    │
+│                                                                                                                                │
+│   similarity   source       #   chunk                                                                                          │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                         │
+│        0.794   lecture-2   18   — the model learns that certain continuations are rated…   → injected                          │
+│        0.655   lecture-2   17   4.0: reuse must credit the author, no commercial use, d…   → injected                          │
+│        0.623   lecture-2   20   k, because they all affect the way you build with these…   → injected                          │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 🧠 3 · what we actually send to the LLM ────────────────────────────────────────────╮
+│ {                                                                                                                              │
+│   "model": "qwen3:1.7b",                                                                                                       │
+│   "messages": [                                                                                                                │
+│     {                                                                                                                          │
+│       "role": "system",                                                                                                        │
+│       "content": "Answer using only the context. If it is not there, say you don't know."                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "What does the temperature parameter do?"                                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0)         │
+│ concentrate the model's choice on the most probable token (greedy mode), while higher values spread the selection across more  │
+│ candidates. It determines the extent of randomness in the model's output."                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Who won the 2010 football World Cup?"                                                                        │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "I don't know. The provided context does not mention anything about the 2010 football World Cup or its        │
+│ winners."                                                                                                                      │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "What does the temperature parameter do?"                                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "assistant",                                                                                                     │
+│       "content": "The temperature parameter controls the stochasticity of the model's sampling. Lower values (e.g., 0)         │
+│ concentrate the model's choice on the most probable token (greedy mode), while higher values spread the selection across more  │
+│ candidates. It determines the extent of randomness in the model's output."                                                     │
+│     },                                                                                                                         │
+│     {                                                                                                                          │
+│       "role": "user",                                                                                                          │
+│       "content": "Context:\n----\n[lecture-2 · chunk 18 · similarity 0.794]\n— the model learns that certain continuations are │
+│ rated poorly and avoids them.\n\nA clarification that trips people up: fine-tuning and RLHF are both further training of       │
+│ the\nsame network — the difference is the data they learn from. Fine-tuning (often called su-\npervised fine-tuning, SFT)      │
+│ learns from example answers and imitates them: a small dataset\nof question → ideal answer pairs, like \"Capital of France?\"  │
+│ → \"Paris\". RLHF learns from\npreferences: the same prompt is shown with two candidate answers and a human marks\nwhich one   │
+│ is better, and the model is trained toward the preferred kind. Imitation versus\npreference — that is the distinction to       │
+│ hold.\n\nFigure 4:  The alignment stack in three stages: pretraining (predict the next token on a huge corpus),\nsupervised    │
+│ fine-tuning (imitate examp\n\n[lecture-2 · chunk 17 · similarity 0.655]\n4.0:\nreuse must credit the author, no commercial     │
+│ use, derivatives under the same license.\n\n                                                                                   │
+│   ... (truncated for display)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────── 💬 4 · the response — and what persists ────────────────────────────────────────────╮
+│ The difference between supervised fine-tuning (SFT) and RLHF lies in the data they use and their goals. SFT learns from        │
+│ curated examples, such as question-answer pairs, by imitating existing answers, focusing on replicating patterns rather than   │
+│ aligning with human preferences. RLHF, however, learns from human preferences, where a human evaluates two candidate answers   │
+│ and the model is trained to prefer the one that humans find better. SFT shapes the model's behavior without requiring explicit │
+│ knowledge of truth, while RLHF teaches the model to respond in ways that align with human judgments, embedding safety          │
+│ boundaries through human feedback.                                                                                             │
+│                                                                                                                                │
+│ prompt_tokens=831 · completion_tokens=374 · 3 chunks rode along, out of 67 in the collection                                   │
+│ History keeps only (your message, this answer). The chunks are already gone.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+💡 try: what does a Pallet Pup cost, with the dock?
+
+📝 you:   threshold = 0.8
+📝 you: ╭──────────────────────────────────────────────── 🖥️ 1 · what the CHAT UI sends ─────────────────────────────────────────────────╮
+│ The chat UI sends the BARE conversation — no system prompt, no chunks:                                                         │
+│                                                                                                                                │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      Who won the 2010 football World Cup?                                                                               │
+│   assistant I don't know. The provided context does not mention anything about th…                                             │
+│   user      What does the temperature parameter do?                                                                            │
+│   assistant The temperature parameter controls the stochasticity of the model's s…                                             │
+│   user      What is the difference between supervised fine-tuning and RLHF?                                                    │
+│   assistant The difference between supervised fine-tuning (SFT) and RLHF lies in …                                             │
+│   user      What is the difference between supervised fine-tuning and RLHF?                                                    │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────── 🔎 2 · RETRIEVAL — the collection chooses the context ─────────────────────────────────────╮
+│                                query = the user message · top-3 · threshold 0.8                                                │
+│                                                                                                                                │
+│   similarity   source       #   chunk                                                                                          │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━                  │
+│        0.794   lecture-2   18   — the model learns that certain continuations are rated…   ✗ below threshold                   │
+│        0.655   lecture-2   17   4.0: reuse must credit the author, no commercial use, d…   ✗ below threshold                   │
+│        0.623   lecture-2   20   k, because they all affect the way you build with these…   ✗ below threshold                   │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+  nothing passes the threshold — nothing to inject. The model gets no context; lower /threshold to compare.
+
+📝 you: bye.

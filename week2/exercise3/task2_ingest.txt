@@ -1,0 +1,9 @@
+1. converted lecture-2.pdf -> markdown (35788 chars) · title: 'lecture-2'
+2. stored     static/lecture-2.pdf  +  static/lecture-2.md
+3. chunked    52 chunks · strategy chars(size=800,overlap=100)
+4. inserted   52/52 chunks into collection 'bychars' (52 total, persisted at ./collections-store)
+---
+1. converted lecture-2.pdf -> markdown (35788 chars) · title: 'lecture-2'
+2. stored     static/lecture-2.pdf  +  static/lecture-2.md
+3. chunked    4 chunks · strategy sections(level=2)
+4. inserted   4/4 chunks into collection 'bysections' (4 total, persisted at ./collections-store)

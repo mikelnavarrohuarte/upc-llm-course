@@ -1,0 +1,130 @@
+
+╭────────────────────────────────────────────── 📐 Embeddings Explorer ──────────────────────────────────────────────╮
+│                                                                                                                    │
+│  An embedding turns a piece of text into a list of numbers — a point in space — so that                            │
+│  texts that MEAN similar things land near each other.                                                              │
+│                                                                                                                    │
+│  Type a sentence. You'll see its vector, then how close it is to everything you                                    │
+│  typed before, measured two ways:                                                                                  │
+│    • cosine similarity  — the angle between the vectors. higher = closer (1.0 = same direction).                   │
+│    • Euclidean distance — the straight-line gap between the points. lower = closer.                                │
+│                                                                                                                    │
+│  These models return unit-length vectors, so the two metrics give the SAME ranking                                 │
+│  (distance² = 2·(1 − cosine)). Two names for one geometry — watch them agree.                                      │
+│                                                                                                                    │
+│  /seed  load examples   ·   /list   ·   /clear   ·   (empty line = quit)                                           │
+│                                                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────────────────────────────── ⚙️ Configuration ─────────────────────────────────────────────────╮
+│ model: nomic-embed-text   ·   endpoint: http://localhost:11434/v1                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+📝 text: ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ loading example sentences…                                                                                         │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "The warehouse robot's top speed is 2.4 metres per second."                                                        │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ +0.0138, +0.0622, -0.2020, +0.0473, +0.0490, -0.0131, +0.0241, +0.0200, -0.0613, -0.0002, +0.0006, +0.0454, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ nothing to compare against yet — add another sentence.                                                             │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "How fast does the robot go?"                                                                                      │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ +0.0106, +0.0871, -0.1413, +0.0350, +0.0581, +0.0416, +0.0237, +0.0082, -0.0335, -0.0182, -0.0062, +0.0611, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── 📊 Closeness to the texts you entered before ───────────────────────────────────╮
+│                                                                                                                    │
+│   #     cosine ↑    distance ↓    earlier text                                                                     │
+│  ───────────────────────────────────────────────────────────────────────────────────────────                       │
+│   1     0.809       0.618         The warehouse robot's top speed is 2.4 metres per second.                        │
+│                                                                                                                    │
+│ nearest first · cosine high = close, distance low = close — same order, because the vectors are unit length        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "Acme Robotics was founded in 2019 in Girona."                                                                     │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ +0.0173, +0.0439, -0.1894, +0.0176, +0.0673, +0.0064, +0.0096, -0.0429, -0.0436, -0.0132, +0.0037, -0.0245, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── 📊 Closeness to the texts you entered before ───────────────────────────────────╮
+│                                                                                                                    │
+│   #     cosine ↑    distance ↓    earlier text                                                                     │
+│  ───────────────────────────────────────────────────────────────────────────────────────────                       │
+│   1     0.532       0.968         The warehouse robot's top speed is 2.4 metres per second.                        │
+│   2     0.489       1.011         How fast does the robot go?                                                      │
+│                                                                                                                    │
+│ nearest first · cosine high = close, distance low = close — same order, because the vectors are unit length        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "The recipe needs two eggs and a cup of flour."                                                                    │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ -0.0179, +0.0967, -0.1735, +0.0274, +0.0199, -0.0286, -0.0655, +0.0492, +0.0113, -0.0962, -0.0336, -0.0121, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── 📊 Closeness to the texts you entered before ───────────────────────────────────╮
+│                                                                                                                    │
+│   #     cosine ↑    distance ↓    earlier text                                                                     │
+│  ───────────────────────────────────────────────────────────────────────────────────────────                       │
+│   1     0.365       1.127         The warehouse robot's top speed is 2.4 metres per second.                        │
+│   2     0.353       1.138         How fast does the robot go?                                                      │
+│   3     0.315       1.170         Acme Robotics was founded in 2019 in Girona.                                     │
+│                                                                                                                    │
+│ nearest first · cosine high = close, distance low = close — same order, because the vectors are unit length        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+📝 text: 
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "Preheat the oven to 180 degrees and bake for 25 minutes."                                                         │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ +0.0026, +0.0355, -0.1705, -0.0146, -0.0307, -0.0236, +0.0168, +0.0532, +0.0053, -0.0527, -0.0830, +0.0733, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── 📊 Closeness to the texts you entered before ───────────────────────────────────╮
+│                                                                                                                    │
+│   #     cosine ↑    distance ↓    earlier text                                                                     │
+│  ───────────────────────────────────────────────────────────────────────────────────────────                       │
+│   1     0.551       0.948         The recipe needs two eggs and a cup of flour.                                    │
+│   2     0.418       1.079         The warehouse robot's top speed is 2.4 metres per second.                        │
+│   3     0.389       1.106         How fast does the robot go?                                                      │
+│   4     0.330       1.158         Acme Robotics was founded in 2019 in Girona.                                     │
+│                                                                                                                    │
+│ nearest first · cosine high = close, distance low = close — same order, because the vectors are unit length        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+📝 text: 
+╭──────────────────────────────────── 📐 The embedding — meaning as coordinates ─────────────────────────────────────╮
+│ "how quick is the warehouse robot?"                                                                                │
+│ nomic-embed-text  ·  768 dimensions  ·  norm = 1.0000  (unit length)                                               │
+│ [ -0.0258, +0.0687, -0.1737, +0.0483, +0.0310, -0.0129, +0.0460, +0.0236, -0.0409, -0.0032, -0.0146, +0.0265, … ]  │
+│ (first 12 of 768)                                                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── 📊 Closeness to the texts you entered before ───────────────────────────────────╮
+│                                                                                                                    │
+│   #     cosine ↑    distance ↓    earlier text                                                                     │
+│  ───────────────────────────────────────────────────────────────────────────────────────────                       │
+│   1     0.865       0.520         The warehouse robot's top speed is 2.4 metres per second.                        │
+│   2     0.778       0.667         How fast does the robot go?                                                      │
+│   3     0.470       1.029         Acme Robotics was founded in 2019 in Girona.                                     │
+│   4     0.390       1.104         Preheat the oven to 180 degrees and bake for 25 minutes.                         │
+│   5     0.332       1.156         The recipe needs two eggs and a cup of flour.                                    │
+│                                                                                                                    │
+│ nearest first · cosine high = close, distance low = close — same order, because the vectors are unit length        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+📝 text: ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Goodbye!                                                                                                           │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

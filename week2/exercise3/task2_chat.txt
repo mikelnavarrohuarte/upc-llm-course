@@ -1,0 +1,69 @@
+################ COLLECTION=bychars
+Simple dynamic RAG · model=qwen3:1.7b · collection=bychars (52 chunks) · top-4 over 0.4
+Ask about the ingested documents. Empty line to quit.
+
+you> bot> Processing Spanish or Catalan text costs more than English because tokenizers trained primarily on English text split these languages into smaller tokens due to limited exposure during training. This results in higher token counts, which incur additional API costs. For example, a sentence of identical content in Spanish requires more tokens (e.g., 27 vs. 18 in English), leading to higher computational expenses.
+     [retrieved lecture-2::12(0.77), lecture-2::13(0.72), lecture-2::38(0.59), lecture-2::11(0.59)]
+     [956 prompt tokens — 4 chunks rode along, out of 52 in the collection]
+
+you> bot> The difference between supervised fine-tuning (SFT) and RLHF lies in the type of data they use and the goals they achieve:  
+1. **Supervised Fine-Tuning (SFT)**: Learns from curated example answers (e.g., "Capital of France?" → "Paris") by imitating existing patterns. It focuses on **imitation** of correct answers, which may lead to **hallucinations** (incorrect knowledge).  
+2. **RLHF (Reinforcement Learning from Human Feedback)**: Trains the model to prefer answers that humans judge as better, focusing on **human preferences**. It ensures outputs align with human values (e.g., "helpful, harmless, and honest") and avoids risky continuations.  
+
+SFT emphasizes **knowledge** (exact answers), while RLHF emphasizes **safety** (human-rated preferences). The distinction is critical for determining the model's reliability and ethical alignment.
+     [retrieved lecture-2::18(0.79), lecture-2::17(0.65), lecture-2::20(0.62), lecture-2::19(0.57)]
+     [980 prompt tokens — 4 chunks rode along, out of 52 in the collection]
+
+you> bot> The temperature parameter controls the randomness in the model's sampling process. A lower temperature (e.g., 0) concentrates the model's choice on the most probable token (greedy sampling), while a higher temperature spreads the probability across more candidates, leading to more diverse outputs. The temperature parameter adjusts the "width" of the probability distribution over possible tokens, influencing the model's output diversity.
+     [retrieved lecture-2::44(0.58), lecture-2::18(0.48), lecture-2::20(0.48), lecture-2::8(0.47)]
+     [1145 prompt tokens — 4 chunks rode along, out of 52 in the collection]
+
+you> 
+################ COLLECTION=bysections
+Simple dynamic RAG · model=qwen3:1.7b · collection=bysections (4 chunks) · top-4 over 0.4
+Ask about the ingested documents. Empty line to quit.
+
+you> bot> **Answer:** MIXED  
+
+**Reasoning:** The review contains both positive and negative elements. The reviewer "loved the food" (positive) but "the wait was awful" (negative). Since the sentiment is mixed, the classification is **MIXED**.
+     [retrieved lecture-2::3(0.49), lecture-2::0(0.47), lecture-2::2(0.42), lecture-2::1(0.41)]
+     [2050 prompt tokens — 4 chunks rode along, out of 4 in the collection]
+
+you> bot> The difference between supervised fine-tuning and RLHF (Reinforcement Learning from Human Feedback) lies in their approaches and objectives:
+
+1. **Supervised Fine-Tuning**  
+   - **Approach**: A pre-trained model is adapted to a specific task using a **small dataset**. The model is fine-tuned to perform the task, often retaining its original architecture.  
+   - **Training**: Focuses on **task-specific data** (e.g., a dataset of examples for a specific task).  
+   - **Outcome**: Efficient for tasks with limited data, but may lack contextual nuance or adaptability to complex scenarios.  
+
+2. **RLHF**  
+   - **Approach**: The model learns from **human feedback** through interaction. It is trained to align with human preferences, often using a **larger dataset** and iterative feedback loops.  
+   - **Training**: Emphasizes **human preferences** and **contextual decision-making**. The model learns to prioritize human preferences over raw data.  
+   - **Outcome**: Produces more human-like behavior and context-aware decisions, but requires more computational resources and time.  
+
+**Key Contrast**:  
+- **Supervised Fine-Tuning** is about **adaptation** (modifying a pre-trained model).  
+- **RLHF** is about **learning from human feedback** to align with human preferences.  
+
+In practice, RLHF often leads to more accurate and nuanced outputs, while supervised fine-tuning is faster and scalable for specific tasks.
+     [retrieved lecture-2::3(0.46), lecture-2::0(0.45), lecture-2::2(0.44), lecture-2::1(0.42)]
+     [2050 prompt tokens — 4 chunks rode along, out of 4 in the collection]
+
+you> bot> The **temperature parameter** in language models controls the **diversity** of the generated text. Here's how it works:  
+- **Low temperature (e.g., 0.7)**: The model prefers predictable, stable outputs. It produces outputs that are more focused and less creative.  
+- **High temperature (e.g., 0.8–1.0)**: The model explores more possibilities, generating varied, unconventional, or "wild" outputs.  
+
+**Key points**:  
+- Temperature is a **hyperparameter** that shapes the model's output style.  
+- Lower temperature = more consistent, safer outputs.  
+- Higher temperature = more creative, diverse outputs.  
+
+In the example, the temperature parameter would determine how the model balances creativity (high temperature) with predictability (low temperature) when generating text. For instance:  
+- **Low temperature** might produce a more straightforward, factual response.  
+- **High temperature** could generate more imaginative or unconventional outputs.  
+
+This parameter is essential for tuning the model's behavior to suit specific tasks or preferences.
+     [retrieved lecture-2::1(0.48), lecture-2::3(0.41), lecture-2::2(0.40), lecture-2::0(0.40)]
+     [2050 prompt tokens — 4 chunks rode along, out of 4 in the collection]
+
+you> 

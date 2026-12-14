@@ -1,0 +1,46 @@
+╭───────────────────────────────────────────── 🗂️ Collections Explorer ──────────────────────────────────────────────╮
+│                                                                                                                    │
+│  A collection is a table indexed with embeddings. This one is persisted on disk at ./collections-store and holds   │
+│  4 chunks right now.                                                                                               │
+│                                                                                                                    │
+│  Type text to query by meaning (top-4, nearest first). Add knowledge with /add <text> — every chunk carries at     │
+│  least its source and its chunk_number within that source.                                                         │
+│                                                                                                                    │
+│  /add <text>   /seed   /list   (empty line = quit)                                                                 │
+│                                                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+📝 >   euskara-notes · 0 · Basque (euskara) is a language isolate: it is not related to any other known language.
+  euskara-notes · 1 · Euskara is spoken on both sides of the western Pyrenees, in the Basque Autonomous Community, 
+Navarre and the French Basque Country.
+  euskara-notes · 2 · Basque is agglutinative: suffixes are stacked onto a word, for example etxe (house), etxean (in 
+the house), etxeetan (in the houses).
+  euskara-notes · 3 · The unified written standard, euskara batua, was developed by the language academy 
+Euskaltzaindia from 1968 onwards.
+  (4 chunks)
+📝 >                                  nearest to: “Which tongue has no relatives at all?”                                  
+                                                                                                                      
+  similarity   source          #   chunk                                                                              
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 
+       0.618   euskara-notes   0   Basque (euskara) is a language isolate: it is not related to any other known       
+                                   language.                                                                          
+       0.464   euskara-notes   2   Basque is agglutinative: suffixes are stacked onto a word, for example etxe        
+                                   (house), etxean (in the house), etxeetan (in the houses).                          
+       0.440   euskara-notes   1   Euskara is spoken on both sides of the western Pyrenees, in the Basque Autonomous  
+                                   Community, Navarre and the French Basque Country.                                  
+       0.406   euskara-notes   3   The unified written standard, euskara batua, was developed by the language         
+                                   academy Euskaltzaindia from 1968 onwards.                                          
+                                                                                                                      
+📝 >                                         nearest to: “how do words get longer?”                                        
+                                                                                                                      
+  similarity   source          #   chunk                                                                              
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 
+       0.533   euskara-notes   2   Basque is agglutinative: suffixes are stacked onto a word, for example etxe        
+                                   (house), etxean (in the house), etxeetan (in the houses).                          
+       0.433   euskara-notes   0   Basque (euskara) is a language isolate: it is not related to any other known       
+                                   language.                                                                          
+       0.418   euskara-notes   3   The unified written standard, euskara batua, was developed by the language         
+                                   academy Euskaltzaindia from 1968 onwards.                                          
+       0.409   euskara-notes   1   Euskara is spoken on both sides of the western Pyrenees, in the Basque Autonomous  
+                                   Community, Navarre and the French Basque Country.                                  
+                                                                                                                      
+📝 > bye — the on-disk collection keeps everything for next time.
