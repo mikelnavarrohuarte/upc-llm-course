@@ -40,17 +40,24 @@ browser (index.html + app.js)  ──POST /api/chat or /api/chat/stream──▶
 ### Using Ollama on the same machine
 
 Inside the container, `localhost` is the container itself, so `.env.example` points at
-`http://host.docker.internal:11434/v1` (the compose file maps that name to the host). Ollama must also
-listen on all interfaces, not only on 127.0.0.1:
+`http://host.docker.internal:11434/v1` (the compose file maps that name to the host).
+
+On Linux and WSL, Ollama only listens on `127.0.0.1` by default, so the container **cannot reach it** and every
+message fails with `⚠️ Could not reach the LLM at http://host.docker.internal:11434/v1: Connection error.`
+Make Ollama listen on all interfaces (one time, needs `sudo`):
 
 ```bash
-# Linux: run Ollama bound to all interfaces
-OLLAMA_HOST=0.0.0.0 ollama serve
-# (or, if Ollama runs as a systemd service:  sudo systemctl edit ollama
-#   -> add  [Service] Environment="OLLAMA_HOST=0.0.0.0"  then  sudo systemctl restart ollama)
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0"\n' | sudo tee /etc/systemd/system/ollama.service.d/override.conf
+sudo systemctl daemon-reload && sudo systemctl restart ollama
+ss -ltn | grep 11434          # must show *:11434 or 0.0.0.0:11434, not 127.0.0.1:11434
+
 ollama pull qwen3:1.7b        # text, small
 ollama pull gemma3:4b         # vision-capable, for image attachments
 ```
+
+If Ollama is not a systemd service, start it with `OLLAMA_HOST=0.0.0.0 ollama serve` instead. To undo it, delete
+`override.conf` and restart Ollama.
 
 Docker Desktop on macOS/Windows reaches the host Ollama with no extra setup.
 

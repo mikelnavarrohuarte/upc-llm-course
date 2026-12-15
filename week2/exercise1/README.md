@@ -37,8 +37,25 @@ OPENAI_API_KEY=ollama
 MODEL=qwen3:1.7b
 ```
 
-On Linux, Ollama must listen on all interfaces so the container can reach it:
-`sudo systemctl edit ollama` → add `[Service]` / `Environment="OLLAMA_HOST=0.0.0.0"` → `sudo systemctl restart ollama`.
+On Linux and WSL, Ollama only listens on `127.0.0.1` by default, so the container **cannot reach it** and every
+message fails with:
+
+```
+⚠️ Could not reach the LLM at http://host.docker.internal:11434/v1: Connection error.
+```
+
+Make Ollama listen on all interfaces (one time, needs `sudo`):
+
+```bash
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0"\n' | sudo tee /etc/systemd/system/ollama.service.d/override.conf
+sudo systemctl daemon-reload && sudo systemctl restart ollama
+ss -ltn | grep 11434        # must show *:11434 or 0.0.0.0:11434, not 127.0.0.1:11434
+```
+
+No need to restart the container; just send the message again. (If Ollama is not a systemd service, start it
+with `OLLAMA_HOST=0.0.0.0 ollama serve`. Docker Desktop on macOS/Windows needs none of this.) To undo it, delete
+`override.conf` and restart Ollama.
 
 **Cloud model**: put e.g. `https://openrouter.ai/api/v1`, your key and `openai/gpt-4.1-mini` in `.env`. Same code.
 
